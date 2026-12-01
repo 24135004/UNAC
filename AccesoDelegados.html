@@ -69,6 +69,18 @@
             transition: 0.3s; cursor: pointer;
         }
         .active-6pm { background: #0284c7 !important; color: white !important; border-color: #38bdf8 !important; box-shadow: 0 0 15px rgba(2, 132, 199, 0.4); }
+        .btn-verificar {
+            background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.4);
+            color: #10b981; padding: 6px 12px; border-radius: 8px;
+            font-weight: 900; text-transform: uppercase; font-size: 9px;
+            letter-spacing: 0.05em; cursor: pointer; transition: 0.3s;
+        }
+        .btn-verificar:hover { background: #10b981; color: white; }
+        .badge-verificado {
+            background: #10b981; color: white; padding: 6px 12px; border-radius: 8px;
+            font-weight: 900; text-transform: uppercase; font-size: 9px; letter-spacing: 0.05em;
+            display: inline-block;
+        }
         .active-10pm { background: #7c3aed !important; color: white !important; border-color: #a78bfa !important; box-shadow: 0 0 15px rgba(124, 58, 237, 0.4); }
     </style>
 </head>
@@ -316,13 +328,28 @@
             const lista = document.getElementById('listaEscaneo');
             if (scannedData.length === 0) return;
             lista.innerHTML = scannedData.map(item => `
-                <div class="bg-white/5 p-4 rounded-xl border-l-4 border-yellow-500 mb-2 animate-fade-in">
+                <div class="bg-white/5 p-4 rounded-xl border-l-4 ${item.verificado ? 'border-green-500' : 'border-yellow-500'} mb-2 animate-fade-in">
                     <div class="flex justify-between items-start">
                         <span class="text-[11px] font-black text-white uppercase">${item.nombre !== "Cargando..." ? item.nombre : 'DNI: '+item.dni}</span>
-                        <span class="text-[9px] font-bold text-yellow-500">${item.hora}</span>
+                        <span class="text-[9px] font-bold ${item.verificado ? 'text-green-500' : 'text-yellow-500'}">${item.hora}</span>
+                    </div>
+                    <div class="flex justify-end mt-3">
+                        ${item.verificado
+                            ? '<span class="badge-verificado"><i class="fa-solid fa-circle-check mr-1"></i>Verificado</span>'
+                            : `<button onclick="marcarVerificado('${item.dni}')" class="btn-verificar"><i class="fa-solid fa-check mr-1"></i>Marcar verificado</button>`}
                     </div>
                 </div>
             `).reverse().join('');
+        }
+
+        function marcarVerificado(dni) {
+            const idx = scannedData.findIndex(i => i.dni === dni);
+            if (idx === -1 || scannedData[idx].verificado) return;
+            scannedData[idx].verificado = true;
+            localStorage.setItem('scanned_unac', JSON.stringify(scannedData));
+            notificarFlash("VERIFICADO ✅", true);
+            soundOk.play();
+            renderList();
         }
 
         function notificarFlash(text, exito) {
